@@ -4147,7 +4147,7 @@ const a16Home=()=>{while(stack.length>1&&cur().id!=='accList')stack.pop();if(cur
 /* 16-1 접수 이력 */
 {const m0=S.accList.mount;
  S.accList.render=()=>hdr(A9T.acc,{right:`<button data-help aria-label="도움말">${ICON.info}</button>`})+`<div class="body" style="display:flex;flex-direction:column;padding:0 0 150px"><div class="a9-in">${A9I.bulb}<div><b>${A9IN.acc[0]}</b><p>${A9IN.acc[1]}</p></div></div>
- ${st.acc.length?st.acc.map((r,i)=>{const [d,t]=String(r.d).split(' | ');const fl=r.s==='fail';return `<div class="a9-r"><img src="${D9.l_acc}" alt=""><div class="tx"><small>${d}&nbsp;&nbsp;${t||''}</small><b>${r.t}</b>${r.s?`<span class="a9-st ${r.s}">${fl?'<i>!</i>':''}${SP[r.s][0]}</span>`:''}${fl?`<span class="a16-why">${A16R[r.r].s}</span>`:''}</div>${fl?`<button class="a9-vb" data-why="${i}">사유 보기</button>`:r.a==='다운로드'?`<button class="a9-dl" data-act="${i}">${A9I.dl}</button>`:r.a?`<button class="a9-vb" data-act="${i}">${A9I.doc}보기</button>`:''}</div>`}).join(''):`<div class="a9-empty">아직 요청한 사고 분석이 없어요.</div>`}
+ ${st.acc.length?st.acc.map((r,i)=>{const [d,t]=String(r.d).split(' | ');const fl=r.s==='fail';return `<div class="a9-r"><img src="${D9.l_acc}" alt=""><div class="tx"><small>${d}&nbsp;&nbsp;${t||''}</small><b>${r.t}</b>${r.s?`<span class="a9-st ${r.s}">${fl?'<i>!</i>':''}${SP[r.s][0]}</span>`:''}</div>${fl?`<button class="a9-vb" data-why="${i}">사유 보기</button>`:r.a==='다운로드'?`<button class="a9-dl" data-act="${i}">${A9I.dl}</button>`:r.a?`<button class="a9-vb" data-act="${i}">${A9I.doc}보기</button>`:''}</div>`}).join(''):`<div class="a9-empty">아직 요청한 사고 분석이 없어요.</div>`}
  <div style="flex:1"></div><div class="a9-nt">${A9I.info}${A9N.acc}</div></div>`+fixb(a16Cnt()+(a16Full()?`<button class="btn btn-primary a16-off" disabled>오늘 접수 횟수를 모두 사용했어요</button>`:`<button class="btn btn-primary" data-go="accWrite">접수하기</button>`));
  S.accList.mount=(el,p)=>{m0(el,p);el.querySelectorAll('[data-why]').forEach(b=>b.onclick=e=>{e.stopPropagation();go('accWhy',{i:+b.dataset.why})})}}
 /* 16 작성: 횟수 안내 + 접수 → 16-3 */
@@ -4183,7 +4183,6 @@ S.accWhy={cls:'white',render:p=>{let i=p.i;if(i===undefined||!st.acc[i]||st.acc[
 {const r0=S.aiVault.render,m0=S.aiVault.mount;
  S.aiVault.render=p=>r0(p).replace(/<span class="pill p-fail"([^>]*)>사고 분석 불가<\/span>/g,'<span class="pill p-fail"$1><i>!</i>사고 분석 불가</span>');
  S.aiVault.mount=(el,p)=>{m0(el,p);el.querySelectorAll('[data-ai]').forEach(b=>{const [k,i]=b.dataset.ai.split(':');const r=st[k]&&st[k][i];if(!r||r.s!=='fail')return;
-  const pill=b.parentNode.querySelector('.pill');if(pill)pill.insertAdjacentHTML('afterend',`<span class="a16-why">${A16R[r.r].s}</span>`);
   b.onclick=e=>{e.stopPropagation();go('accWhy',{i:+i})}})}}
 
 render('fade');
