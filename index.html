@@ -3368,7 +3368,7 @@ vioHelp=function(){let off=st.helpOff.vio;
 /* 도움말 버튼: 새 팝업으로 연결 (기존 바인딩 우회) */
 const A9K={accList:'acc',repList:'rep',vioList:'vio',accWrite:'acc',repWrite:'rep',vioWrite:'vio'};
 document.addEventListener('click',e=>{const h=e.target.closest('[data-help]');if(!h)return;const k=A9K[cur().id];if(!k)return;e.stopImmediatePropagation();e.preventDefault();k==='vio'?vioHelp():helpPopup(k)},true);
-for(const id of ['accList','repList','vioList']){const m0=S[id].mount;S[id].mount=(el,p={})=>{const k=A9K[id];const auto=!st.helpOff[k]&&!p._helped;p._helped=1;m0(el,p);if(auto)setTimeout(()=>{if(cur().id===id)k==='vio'?vioHelp():helpPopup(k)},300)}}
+for(const id of ['accList','repList','vioList']){const m0=S[id].mount;S[id].mount=(el,p={})=>{const k=A9K[id];const auto=!st.helpOff[k]&&!p._helped;p._helped=1;m0(el,p);if(auto)setTimeout(()=>{if(cur().id===id)k==='vio'?vioHelp(1):helpPopup(k,1)},300)}}
 D6POP.push(['접수 완료',0]);
 /* 교통위반 유형 시트: 소관별 그룹 (경찰청 / 지방정부) — 11.17 */
 document.head.insertAdjacentHTML('beforeend',`<style>.a9-ty{background:#F2F3F5;padding:14px 16px 26px}.a9-ty h4{font-size:14px;font-weight:800;margin:6px 0 8px}.a9-ty h4+div,.a9-ty .gp{display:flex;flex-direction:column;gap:6px}
@@ -4184,6 +4184,11 @@ S.accWhy={cls:'white',render:p=>{let i=p.i;if(i===undefined||!st.acc[i]||st.acc[
  S.aiVault.render=p=>r0(p).replace(/<span class="pill p-fail"([^>]*)>사고 분석 불가<\/span>/g,'<span class="pill p-fail"$1><i>!</i>사고 분석 불가</span>');
  S.aiVault.mount=(el,p)=>{m0(el,p);el.querySelectorAll('[data-ai]').forEach(b=>{const [k,i]=b.dataset.ai.split(':');const r=st[k]&&st[k][i];if(!r||r.s!=='fail')return;
   b.onclick=e=>{e.stopPropagation();go('accWhy',{i:+i})}})}}
+
+/* [12.09] 도움말 팝업: '다음부터 그만 보기'는 메뉴 첫 진입 시 자동 팝업에만 노출, 우측 상단 ⓘ 버튼으로 연 팝업에서는 숨김 */
+{const h0=helpPopup,v0=vioHelp;
+ helpPopup=function(k,auto){h0(k);if(!auto){const x=document.getElementById('hNo');x&&x.remove()}};
+ vioHelp=function(auto){v0();if(!auto){const x=document.getElementById('vNo');x&&x.remove()}}}
 
 render('fade');
 
