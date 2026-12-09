@@ -4104,6 +4104,88 @@ const h1SyncBar=()=>{const pg=[...document.querySelectorAll('#pages .page')].pop
  setTimeout(()=>{const s=document.getElementById('h1Splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),400)}},1300)})();
 }
 /* @@dzh01.js@@ */
+/* ================= [12.09] 16 AI 사고 영상 분석: 일일 3회 제한 · 접수 완료(16-3) · 분석 불가 사유(16-4) · 결과 보관함 분석 불가 ================= */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.a9-st.fail{background:#FDECEC;color:#E5352B;display:inline-flex;align-items:center;gap:3px}
+.a9-st.fail i,.p-fail i{font-style:normal;width:12px;height:12px;border-radius:50%;background:#E5352B;color:#fff;font-size:9px;line-height:12px;text-align:center;font-weight:800}
+.p-fail{background:#FDECEC;color:#E5352B;display:inline-flex;align-items:center;gap:3px}
+.a16-why{display:block;font-size:11.5px;color:#6B7280;margin-top:4px}
+.fixb:has(.a16-cnt){flex-wrap:wrap}.a16-cnt{width:100%;flex-basis:100%;text-align:center;font-size:12.5px;color:#6B7280;margin:0 0 10px}.a16-cnt b{color:var(--orange);font-weight:700}
+.a16-off{background:#E4E7EB!important;color:#8A939E!important;border-color:#E4E7EB!important}
+.a16{flex:1;display:flex;flex-direction:column;padding:40px 16px 0;overflow:auto}
+.a16 .ic{width:72px;height:72px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.a16 h2{text-align:center;font-size:21px;font-weight:800;margin-top:18px}
+.a16 .ds{text-align:center;font-size:13.5px;color:#6B7280;line-height:21px;margin-top:8px;white-space:pre-line}
+.a16-box{background:#F6F7F9;border-radius:12px;padding:14px 16px;margin-top:26px}
+.a16-box div{display:flex;font-size:13px;line-height:28px}.a16-box span{width:72px;color:#6B7280;flex-shrink:0}.a16-box b{font-weight:500;word-break:break-all}
+.a16-tip{background:#F6F7F9;border-radius:12px;padding:14px 16px;margin-top:12px}
+.a16-tip h4{font-size:13.5px;font-weight:700;border-left:3px solid var(--orange);padding-left:8px;line-height:15px;margin-bottom:8px}
+.a16-tip p{font-size:12px;color:#6B7280;line-height:19px;padding-left:9px;text-indent:-9px}
+.a16-sg{display:flex;gap:12px;align-items:center;background:#FFF4EC;border-radius:12px;padding:14px;margin-top:auto}
+.a16-sg .ci{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.a16-sg b{display:block;font-size:13.5px;font-weight:700}.a16-sg p{font-size:12px;color:#6B7280;line-height:18px;margin-top:3px}
+.a16-bt{padding:12px 16px 30px;display:flex;flex-direction:column;gap:8px}
+.a16-bt .btn-o{height:52px;border:1px solid #D4D7DC;border-radius:12px;background:#fff;font-size:15px;font-weight:700}
+.a16-demo{display:flex;gap:6px;justify-content:center;margin:18px 0 6px;flex-wrap:wrap}.a16-demo span{font-size:11px;padding:4px 8px;border-radius:999px;background:#F2F3F5;color:#6B7280;cursor:pointer}.a16-demo span.on{background:var(--orange);color:#fff}
+</style>`);
+SP.fail=['분석 불가','p-fail'];
+const A16MAX=3;
+const A16R={
+ R01:{s:'지원하지 않는 모델',t:'분석을 지원하지 않는 영상이에요',d:'보내주신 영상은 AI 사고 영상 분석을 지원하는\n블랙박스 모델에서 촬영된 영상이 아니에요.',h:'지원 모델을 확인해 주세요',p:['AI 사고 영상 분석은 파인뷰 X7 POWER로 촬영한 영상만 지원해요.','지원 모델로 촬영한 영상으로 다시 접수해 주세요.']},
+ R02:{s:'사고 장면 확인 불가',t:'사고 장면이 확인되지 않아요',d:'보내주신 영상에서 사고 장면을 확인하지 못해\nAI 사고 영상 분석을 진행할 수 없어요.',h:'다시 확인해 주세요',p:['사고가 난 시점의 영상 파일이 맞는지 확인해 주세요.','블랙박스는 영상을 일정 시간 단위로 나눠 저장해요. 사고 시점 앞뒤 파일도 확인해 주세요.',"충격이 감지되면 저장되는 '주행충격', '주차충격' 영상을 먼저 확인하면 찾기 쉬워요."]},
+ R03:{s:'사고 상황 판단 불가',t:'사고 상황을 판단하기 어려워요',d:'사고 장면은 확인했지만 영상만으로는\n정확한 판단이 어려워 분석을 진행할 수 없어요.',h:'판단이 어려웠던 이유',p:['영상이 어두워 차량·차선·신호를 식별하기 어려워요.','다른 각도(후방·실내) 영상이나 사진을 함께 올리면 도움이 돼요.']},
+ R04:{s:'영상 파일 오류',t:'영상 파일을 열 수 없어요',d:'파일이 손상되었거나 재생할 수 없는 형식이라\n분석을 진행할 수 없어요.',h:'이렇게 다시 시도해 보세요',p:['PC 플레이어에서 영상이 정상적으로 재생되는지 확인해 주세요.','같은 시점에 저장된 다른 파일(앞뒤 파일)로 접수해 주세요.']},
+ R05:{s:'지원하지 않는 사고 유형',t:'지원하지 않는 사고 유형이에요',d:'이 사고는 현재 AI 사고 영상 분석 범위에\n포함되지 않아요.',h:'지원하지 않는 사고 유형',p:['보행자·자전거·오토바이 사고, 단독 사고, 3대 이상 다중 추돌은 분석할 수 없어요.','과실 비율은 보험사나 과실비율분쟁심의위원회에 문의해 주세요.']}};
+/* 모의 데이터: 오늘 1회 접수 + 분석 불가 1건 */
+st.accCnt=1;
+if(st.acc[0])st.acc[0].d='2026.11.02 | 08:15';
+st.acc.splice(2,0,{d:'2026.10.31 | 18:40',t:'역삼동 823',s:'fail',r:'R02',a:'사유 보기',no:'B3M8T1',f:{v:0,ph:0,date:'2026.10.31',time:'18:32',place:'서울 강남구 역삼동 823',desc:'신호 대기 중 뒤에서 오던 차량이 추돌했어요.'}});
+st.noti[0]&&st.noti[0].items.unshift({k:'ai',ic:'spark',t:'AI 사고 영상 분석을 진행하지 못했어요',b:'사유를 확인하고 다시 접수해 주세요.',tm:'09:10',go:'accWhy',n:1});
+const a16Cnt=()=>{const n=st.accCnt;return `<div class="a16-cnt">오늘 접수 <b>${n}/${A16MAX}회</b> · ${n>=A16MAX?'내일 0시부터 다시 접수할 수 있어요':'하루 최대 3회까지 접수할 수 있어요'}</div>`};
+const a16Full=()=>st.accCnt>=A16MAX;
+const a16Home=()=>{while(stack.length>1&&cur().id!=='accList')stack.pop();if(cur().id!=='accList')stack.push({id:'accList',p:{_helped:1}})};
+/* 16-1 접수 이력 */
+{const m0=S.accList.mount;
+ S.accList.render=()=>hdr(A9T.acc,{right:`<button data-help aria-label="도움말">${ICON.info}</button>`})+`<div class="body" style="display:flex;flex-direction:column;padding:0 0 150px"><div class="a9-in">${A9I.bulb}<div><b>${A9IN.acc[0]}</b><p>${A9IN.acc[1]}</p></div></div>
+ ${st.acc.length?st.acc.map((r,i)=>{const [d,t]=String(r.d).split(' | ');const fl=r.s==='fail';return `<div class="a9-r"><img src="${D9.l_acc}" alt=""><div class="tx"><small>${d}&nbsp;&nbsp;${t||''}</small><b>${r.t}</b>${r.s?`<span class="a9-st ${r.s}">${fl?'<i>!</i>':''}${SP[r.s][0]}</span>`:''}${fl?`<span class="a16-why">${A16R[r.r].s}</span>`:''}</div>${fl?`<button class="a9-vb" data-why="${i}">사유 보기</button>`:r.a==='다운로드'?`<button class="a9-dl" data-act="${i}">${A9I.dl}</button>`:r.a?`<button class="a9-vb" data-act="${i}">${A9I.doc}보기</button>`:''}</div>`}).join(''):`<div class="a9-empty">아직 요청한 사고 분석이 없어요.</div>`}
+ <div style="flex:1"></div><div class="a9-nt">${A9I.info}${A9N.acc}</div></div>`+fixb(a16Cnt()+(a16Full()?`<button class="btn btn-primary a16-off" disabled>오늘 접수 횟수를 모두 사용했어요</button>`:`<button class="btn btn-primary" data-go="accWrite">접수하기</button>`));
+ S.accList.mount=(el,p)=>{m0(el,p);el.querySelectorAll('[data-why]').forEach(b=>b.onclick=e=>{e.stopPropagation();go('accWhy',{i:+b.dataset.why})})}}
+/* 16 작성: 횟수 안내 + 접수 → 16-3 */
+{const d=S.accWrite,r0=d.render,m0=d.mount;
+ d.render=p=>r0(p).replace('<button class="btn btn-primary" id="submitW"',a16Cnt()+'<button class="btn btn-primary" id="submitW"');
+ d.mount=(el,p)=>{m0(el,p);const b=el.querySelector('#submitW');if(!b)return;
+  if(a16Full()){b.disabled=true;el.addEventListener('input',()=>{b.disabled=true});el.addEventListener('click',()=>setTimeout(()=>{b.disabled=true}),true)}
+  b.onclick=()=>{if(b.disabled||a16Full())return;const f=p.f||{};st.accCnt++;
+   const no=Math.random().toString(36).slice(2,8).toUpperCase();
+   st.acc.unshift({d:today(),t:(f.place||'사고 위치 미입력').split(' ').slice(-2).join(' '),s:'req',no,f:{...f,v:0,ph:0}});
+   stack.pop();go('accDone',{no,d:today()})}}}
+/* 16-3 접수 완료 */
+const A16I={plane:'<svg width="34" height="34" viewBox="0 0 24 24" fill="#EA580C"><path d="M21.4 2.6 2.9 10.1c-.8.3-.8 1.4 0 1.7l6.6 2.6 2.6 6.6c.3.8 1.4.8 1.7 0l7.5-18.5c.3-.6-.3-1.2-.9-.9Z"/><path d="m9.5 14.4 4.2-4.2" stroke="#FFF4EC" stroke-width="1.6" stroke-linecap="round"/></svg>',
+ car:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6.5 17v2M17.5 17v2"/><circle cx="7.5" cy="14" r=".9" fill="#EA580C"/><circle cx="16.5" cy="14" r=".9" fill="#EA580C"/></svg>',
+ vid:'<svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="6" y="9" width="24" height="18" rx="3" stroke="#5E6470" stroke-width="2"/><path d="m15 14 7 4-7 4Z" fill="#5E6470"/><circle cx="30" cy="28" r="7" fill="#E5352B"/><path d="M30 24.5v4.2M30 31v.4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>'};
+S.accDone={cls:'white',render:p=>`<div class="a16" style="padding-top:56px"><div class="ic" style="background:#FFF4EC">${A16I.plane}</div><h2>분석 요청을 접수했어요</h2><p class="ds">결과는 최대 3영업일 안에 알림으로 알려드려요.\n분석이 끝나면 접수 이력에서 확인할 수 있어요.</p>
+ <div class="a16-box"><div><span>접수번호</span><b>${p.no}</b></div><div><span>파일명</span><b>20260402_12h30m45s_F_C.mp4</b></div><div><span>요청일</span><b>${String(p.d).replace(' | ',' ')}</b></div><div><span>오늘 접수</span><b style="color:var(--orange);font-weight:700">${st.accCnt}/${A16MAX}회</b></div></div>
+ <div style="flex:1;min-height:24px"></div><div class="a16-sg"><span class="ci">${A16I.car}</span><div><b>차량에 파손도 있었나요?</b><p>파손 부위 사진만 올리면 AI가 예상 수리비를 미리 알려드려요.</p></div></div></div>
+ <div class="a16-bt"><button class="btn-o" id="a16Rep">예상 수리비 알아보기</button><button class="btn btn-primary" id="a16Ok">완료</button></div>`,
+ mount(el){el.querySelector('#a16Ok').onclick=()=>{a16Home();render('pop')};
+  el.querySelector('#a16Rep').onclick=()=>{a16Home();go('repList')}}};
+/* 16-4 분석 불가 사유 */
+S.accWhy={cls:'white',render:p=>{let i=p.i;if(i===undefined||!st.acc[i]||st.acc[i].s!=='fail')i=p.i=st.acc.findIndex(r=>r.s==='fail');const r=st.acc[i]||{r:'R02',d:'',f:{}};const code=p.code||r.r,R=A16R[code];
+ return hdr('AI 사고 영상 분석')+`<div class="a16" style="padding-top:24px"><div class="ic" style="background:#F2F3F5">${A16I.vid}</div><h2>${R.t}</h2><p class="ds">${R.d}</p>
+ <div class="a16-box"><div><span>접수번호</span><b>${r.no||'-'}</b></div><div><span>파일명</span><b>20260402_12h30m45s_F_C.mp4</b></div><div><span>요청일</span><b>${String(r.d).replace(' | ',' ')}</b></div><div><span>사유</span><b style="color:#E5352B">${R.s} (${code})</b></div></div>
+ <div class="a16-tip"><h4>${R.h}</h4>${R.p.map(t=>`<p>· ${t}</p>`).join('')}</div>
+ <div class="a16-demo">${Object.keys(A16R).map(k=>`<span class="${k===code?'on':''}" data-code="${k}">시연 ${k}</span>`).join('')}</div><div style="flex:1"></div></div>
+ <div class="a16-bt">${a16Full()?a16Cnt():''}<button class="btn-o" id="a16Cs">고객센터 문의 1588-4458</button>${a16Full()?`<button class="btn btn-primary a16-off" disabled>오늘 접수 횟수를 모두 사용했어요</button>`:`<button class="btn btn-primary" id="a16Re">다시 접수하기</button>`}</div>`},
+ mount(el,p){el.querySelectorAll('[data-code]').forEach(c=>c.onclick=()=>{p.code=c.dataset.code;render('fade')});
+  el.querySelector('#a16Cs').onclick=()=>toast('전화 앱으로 연결해요 (1588-4458)');
+  const re=el.querySelector('#a16Re');if(re)re.onclick=()=>{const r=st.acc[p.i]||{};go('accWrite',{f:{...(r.f||{}),v:0,ph:0}});setTimeout(()=>toast('영상만 다시 선택해 주세요'),250)}}};
+/* 18 결과 보관함: 분석 불가 카드 */
+{const r0=S.aiVault.render,m0=S.aiVault.mount;
+ S.aiVault.render=p=>r0(p).replace(/<span class="pill p-fail"([^>]*)>사고 분석 불가<\/span>/g,'<span class="pill p-fail"$1><i>!</i>사고 분석 불가</span>');
+ S.aiVault.mount=(el,p)=>{m0(el,p);el.querySelectorAll('[data-ai]').forEach(b=>{const [k,i]=b.dataset.ai.split(':');const r=st[k]&&st[k][i];if(!r||r.s!=='fail')return;
+  const pill=b.parentNode.querySelector('.pill');if(pill)pill.insertAdjacentHTML('afterend',`<span class="a16-why">${A16R[r.r].s}</span>`);
+  b.onclick=e=>{e.stopPropagation();go('accWhy',{i:+i})}})}}
+
 render('fade');
 
 </script>
