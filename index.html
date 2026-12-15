@@ -4326,7 +4326,7 @@ function aiInfoPage(k){return {cls:'gray',render:p=>{const {r,f}=aiInfoData(k,p.
   /* 근처에 없음(BLE 미연결): 안내 문구 대신 타일을 그대로 표시, 상태 칩만 '근처에 없음' */
   const away=st.mode==='away';if(away)st.mode='parking';let h;try{h=r0(p)}finally{if(away)st.mode='away'}
   if(away)h=h.replace(/(<span class="h1-wf )[^"]*(" id="nhWifi">[\s\S]*?<\/svg>)[^<]*<\/span>/,'$1far$2근처에 없음</span>');
-  return h.replace('주차 중 충격이<br>2번 감지됐어요','주차 중 충격이<br>4번 감지됐어요').replace('내 차와 연결하고<br>기록을 시작해 보세요','블랙박스와 연결하고<br>기록을 시작해 보세요')}}
+  return h.replace('주차 중 충격이<br>2번 감지됐어요','주차 중 충격이<br>4번 감지됐어요').replace('내 차와 연결하고<br>기록을 시작해 보세요','블랙박스와 연결하고<br>기록을 시작해 보세요').replace('내 차와 연결했어요<br>첫 기록을 기다리고 있어요','블랙박스와 연결했어요<br>첫 기록을 기다리고 있어요')}}
 /* 근처에 없음에서 블랙박스 타일 탭 → BLE 재연결 시도, 실패 시 기존 안내를 토스트로 */
 document.addEventListener('click',e=>{if(st.mode!=='away'||cur().id!=='home')return;const t=e.target.closest('.h1-bbt [data-wifi]');if(!t)return;
  e.stopImmediatePropagation();e.preventDefault();toast('블랙박스와 다시 연결하고 있어요');
