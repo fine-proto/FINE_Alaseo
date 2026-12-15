@@ -4279,7 +4279,7 @@ const IMP_ART='<svg class="imp-art" viewBox="0 0 96 96" fill="none"><rect x="10"
 {const _s=scHTML;scHTML=function(k){if(k!=='import')return _s(k);
  const cs=scCards(),n=cs.length,i=cs.indexOf('import');
  const lb=`<div class="lb" style="color:#F28300"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F28300" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.2"/></svg>일부 주행 구간이 비어 있어요</div>`;
- return `<div class="h1-sc">${IMP_ART}${n>1?`<span class="pg">${i+1}/${n}</span>`:''}${lb}${`<p class="tt">블랙박스에서 가져오면<br>빠진 주행 구간이 채워져요</p><button class="cta" data-imp>주행 정보 가져오기 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1F2329" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 2.5 3.5 3.5-3.5 3.5"/></svg></button>`}</div>`}}
+ return `<div class="h1-sc">${IMP_ART}${n>1?`<span class="pg">${i+1}/${n}</span>`:''}${lb}${`<p class="tt">블랙박스에서 가져오면<br>주행 기록이 빈틈없이 채워져요</p><button class="cta" data-imp>주행 정보 가져오기 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1F2329" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 2.5 3.5 3.5-3.5 3.5"/></svg></button>`}</div>`}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-imp]');if(!b)return;e.stopPropagation();
  if(st.mode==='away'){toast('블랙박스 근처에서 다시 시도해 주세요');return}
  wifiThen(()=>{$('#layer').innerHTML=`<div class="dim"><div class="imp-pop"><i class="imp-spin"></i><b>주행 정보를 가져오고 있어요</b><p>주행 중 빠진 구간을 채우는 중이에요.<br>잠시만 기다려 주세요.</p></div></div>`;
