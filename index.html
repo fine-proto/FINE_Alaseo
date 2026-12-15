@@ -2117,7 +2117,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-zone]')&&cur().
 {const r0=S.carInfo.render;S.carInfo.render=p=>{const h=r0(p),H0=hdr('내차 정보'),btn='<button id="carDel" style="font-size:15px;font-weight:700;color:#DC2626">차 삭제</button>';
   return h.includes(H0)?h.replace(H0,hdr('내차 정보',{right:btn})):h.replace(/(<div class="hdr[^"]*">[\s\S]*?)(<\/div>)/,`$1${btn}$2`)};
  const m0=S.carInfo.mount;S.carInfo.mount=(el,p)=>{m0&&m0(el,p);const b=el.querySelector('#carDel');if(!b)return;
-  b.onclick=()=>modal({title:'내 차 정보를 삭제할까요?',body:'<div style="text-align:center">주행거리·정비·기록 등 내 차 관리에 저장된<br>정보가 모두 삭제되며 되돌릴 수 없어요.<br>블랙박스와 연결된 차량(핸즈프리)은 유지돼요.</div>',cancel:'취소',ok:'삭제',okCls:'mb-danger',
+  b.onclick=()=>modal({title:'내 차 정보를 삭제할까요?',body:'<div style="text-align:center">주행거리·정비·기록 등 내 차 관리에 저장된<br>정보가 모두 삭제되며 되돌릴 수 없어요.</div>',cancel:'취소',ok:'삭제',okCls:'mb-danger',
    onOk:()=>{st.mycarSetup=false;st.recs=[['2026.11',[]],['2026.10',[]]];tab('home');setTimeout(()=>toast('내 차 정보를 삭제했어요'),250)}})}}
 
 /* @@dz03.js@@ */
@@ -4223,13 +4223,14 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ai-info .rw{padding:12px 0;border-bottom:1px solid #ECEDF0}.ai-info .rw:last-child{border-bottom:0;padding-bottom:2px}
 .ai-info .rw small{display:block;font-size:12px;color:#6B7280}
 .ai-info .rw p{font-size:15px;font-weight:700;color:#1F2329;line-height:22px;margin-top:3px;white-space:pre-line;word-break:keep-all}
+.imp-pop{width:300px;background:#fff;border-radius:16px;padding:28px 20px 24px;text-align:center}.imp-pop b{display:block;font-size:17px;font-weight:700;margin-top:16px;color:#1F2329}.imp-pop p{font-size:13.5px;color:#6B7280;line-height:20px;margin-top:8px}.imp-spin{display:block;width:34px;height:34px;margin:0 auto;border:3px solid #FDE3C8;border-top-color:#F28300;border-radius:50%;animation:spin .8s linear infinite}
 .a9-r.tap{cursor:pointer}.a9-r.tap:active{background:#F6F7F9}
 </style>`);
-const N1215_PH='차량 별명을 입력해 주세요';
+const N1215_PH='차량 별명을 입력해 보세요';const N1215_DEF='나의 자동차';
 const n1215Nk=()=>(st.carNick||'').trim();
 const n1215Esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-/* 별명이 없으면 홈 차량 이름은 기본 이름(내 차 관리 차량 정보 기준) */
-const n1215Sync=()=>{st.carName=n1215Nk()||CAR_DEFAULT};
+/* 별명이 없으면 홈 차량 이름은 '나의 자동차' */
+const n1215Sync=()=>{st.carName=n1215Nk()||N1215_DEF};
 n1215Sync();
 const n1215Sheet=()=>sheet(`<div class="r11-sh"><div class="hd"><div><h3>차량 별명</h3><p>연결된 차량의 별명을 입력해 주세요.</p></div><button id="nkX" aria-label="닫기" style="background:none;padding:6px"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1 1l12 12M13 1 1 13" stroke="#333" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
  <div class="bd"><input id="nkIn" maxlength="15" value="${n1215Esc(n1215Nk())}" placeholder="${N1215_PH}" enterkeyhint="done"><button class="btn btn-primary" id="nkOk">저장</button></div></div>`,L=>{
@@ -4267,7 +4268,7 @@ S.reg6={cls:'white r11pg',render:()=>'<div class="body"></div>',mount(){setTimeo
   el.querySelector('#delDev').onclick=()=>d10modal({title:'블랙박스 기기 삭제',q:'등록된 블랙박스를 삭제할까요?',body:'블랙박스 등록이 해제돼요.<br>보관함에 저장한 파일은 유지돼요.',ok:'기기 삭제',onOk:()=>{st.device.registered=false;back();toast('기기를 삭제했어요')}})}}
 
 /* ③ 01 홈 상황 카드 '주행 정보 가져오기' — 누락 데이터가 있을 때만, 하차 후 맨 앞 / 주행 중에는 현재 주행 중 다음 */
-if(st.devNew===undefined)st.devNew=true;st.impIng=false;
+if(st.devNew===undefined)st.devNew=true;
 {const c0=scCards;scCards=function(){const c=c0();
  if(!st.device.registered||!st.devNew||st.noRecord)return c;
  const i=st.mode==='driving'?Math.min(1,c.length):0;c.splice(i,0,'import');
@@ -4277,28 +4278,28 @@ const IMP_ART='<svg class="imp-art" viewBox="0 0 96 96" fill="none"><rect x="10"
 {const _s=scHTML;scHTML=function(k){if(k!=='import')return _s(k);
  const cs=scCards(),n=cs.length,i=cs.indexOf('import');
  const lb=`<div class="lb" style="color:#F28300"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F28300" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.2"/></svg>주행 정보가 일부 빠졌어요</div>`;
- return `<div class="h1-sc">${IMP_ART}${n>1?`<span class="pg">${i+1}/${n}</span>`:''}${lb}${st.impIng?'<p class="tt">주행 정보를 가져오고 있어요<br>잠시만 기다려 주세요</p><span class="cta off">가져오는 중...</span>':`<p class="tt">블랙박스에 남은 주행 정보를<br>가져와 주세요</p><button class="cta" data-imp>주행 정보 가져오기 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1F2329" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 2.5 3.5 3.5-3.5 3.5"/></svg></button>`}</div>`}}
+ return `<div class="h1-sc">${IMP_ART}${n>1?`<span class="pg">${i+1}/${n}</span>`:''}${lb}${`<p class="tt">블랙박스에서 가져오면<br>빠진 주행 일지가 채워져요</p><button class="cta" data-imp>주행 정보 가져오기 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1F2329" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 2.5 3.5 3.5-3.5 3.5"/></svg></button>`}</div>`}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-imp]');if(!b)return;e.stopPropagation();
  if(st.mode==='away'){toast('블랙박스 근처에서 다시 시도해 주세요');return}
- wifiThen(()=>{st.impIng=true;if(cur().id==='home')render('fade');
-  setTimeout(()=>{st.impIng=false;st.devNew=false;if(cur().id==='home')render('fade');else drawDemo();toast('주행 정보를 가져왔어요')},1600)})},true);
+ wifiThen(()=>{$('#layer').innerHTML=`<div class="dim"><div class="imp-pop"><i class="imp-spin"></i><b>주행 정보를 가져오고 있어요</b><p>주행 일지에 빠진 기록을 채우는 중이에요.<br>잠시만 기다려 주세요.</p></div></div>`;
+  setTimeout(()=>{$('#layer').innerHTML='';st.devNew=false;if(cur().id==='home')render('fade');else drawDemo();toast('주행 정보를 가져왔어요')},1800)})},true);
 /* 시연: 주행 정보 누락 있음/없음 */
 const impBtn=()=>`<div class="imp-demo"><p class="small muted" style="margin:12px 0 6px">주행 정보 가져오기 카드</p><button class="dmb ${st.devNew?'on':''}" data-impdemo style="width:100%">주행 정보 누락 ${st.devNew?'있음':'없음'}</button></div>`;
 const addImp=root=>{if(!root||root.querySelector('.imp-demo'))return;const ev=root.querySelector('.ev-demo');ev?ev.insertAdjacentHTML('afterend',impBtn()):root.insertAdjacentHTML('beforeend',impBtn())};
 {const m0=S.home.mount;S.home.mount=(el,p)=>{const r=m0&&m0(el,p);addImp(el.querySelector('.mdemo'));return r}}
 {const d0=drawDemo;drawDemo=function(){d0();addImp(document.querySelector('#dpBtns'))}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-impdemo]');if(!b)return;st.devNew=!st.devNew;st.impIng=false;if(cur().id==='home')render('fade');else drawDemo()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-impdemo]');if(!b)return;st.devNew=!st.devNew;if(cur().id==='home')render('fade');else drawDemo()});
 
 /* ④ 03-2 주차 리포트: 승하차 추정(시동 OFF/ON ±1분) */
 {const m0=S.park.mount;
  S.park.render=()=>{const ev=st.sc.parkEv!==false;
   return hdr('주차 리포트')+`<div class="body dz" style="padding:0">
- <div class="dz-sum"><div class="d">2026.09.06 – 09.07</div><h2>${ev?'주차 중 충격이 2건 감지됐어요.\n차량 상태를 꼭 확인해 주세요.':'잘 다녀오셨어요.\n주차 중 별다른 변화는 없었어요.'}</h2>
-  <div class="dz-kv"><span>주차 시간</span><b>9시간 10분</b></div><div class="dz-kv"><span>감지된 충격</span><b>${ev?DZI.alert+'2회':'없음'}</b></div></div>
+ <div class="dz-sum"><div class="d">2026.09.06 – 09.07</div><h2>${ev?'주차 중 충격이 4건 감지됐어요.\n차량 상태를 꼭 확인해 주세요.':'잘 다녀오셨어요.\n주차 중 별다른 변화는 없었어요.'}</h2>
+  <div class="dz-kv"><span>주차 시간</span><b>9시간 10분</b></div><div class="dz-kv"><span>감지된 충격</span><b>${ev?DZI.alert+'4회':'없음'}</b></div></div>
  <div class="dz-map" style="background-image:url(${DZ_MAP03.park})"></div>
  <div class="dz-addr">${DZI.pin(20)}경기도 성남시 성남대로 123</div>
  <div class="dz-h3" style="padding-top:12px">주차 타임라인</div>
- ${dzTL([['s','21:55','주차 시작','차량 시동 꺼짐'],['m','21:56','경미한 충격 감지','승하차 추정','21:56'],...(ev?[['m','21:57','중간 충격 감지','','21:57'],['m','07:01','중간 충격 감지','','07:01']]:[]),['m','07:04','경미한 충격 감지','승하차 추정','07:04'],['e','07:05','주차 종료','차량 시동 켜짐']])}</div>`};
+ ${dzTL([['s','21:55','주차 시작','차량 시동 꺼짐'],...(ev?[['m','21:56','경미한 충격 감지','승하차 추정','21:56'],['m','21:57','중간 충격 감지','','21:57'],['m','07:01','중간 충격 감지','','07:01'],['m','07:04','경미한 충격 감지','승하차 추정','07:04']]:[]),['e','07:05','주차 종료','차량 시동 켜짐']])}</div>`};
  S.park.mount=m0}
 
 /* ⑤ 16-5 · 17-3 접수 내용 상세 */
@@ -4320,6 +4321,7 @@ function aiInfoPage(k){return {cls:'gray',render:p=>{const {r,f}=aiInfoData(k,p.
   return hdr('접수 내용')+`<div class="body ai-info"><div class="gd">${A9I.info}접수번호 ${no} · ${d||''} ${t||''} 접수${sp?' · '+sp:''}</div>
   <div class="cd"><b>첨부 파일</b>${v+ph?`<div class="th">${th}</div>`:''}<div class="cnt">${cnt}</div></div>
   <div class="cd" style="padding-bottom:12px"><b style="margin-bottom:0">접수 내용</b>${rows.filter(x=>x[1]).map(x=>`<div class="rw"><small>${x[0]}</small><p>${n1215Esc(x[1])}</p></div>`).join('')}</div></div>`}}}
+{const r0=S.home.render;S.home.render=p=>r0(p).replace('주차 중 충격이<br>2번 감지됐어요','주차 중 충격이<br>4번 감지됐어요')}
 S.accInfo=aiInfoPage('acc');S.repInfo=aiInfoPage('rep');
 for(const [id,k,to] of [['accList','acc','accInfo'],['repList','rep','repInfo']]){const m0=S[id].mount;
  S[id].mount=(el,p)=>{m0&&m0(el,p);el.querySelectorAll('.a9-r').forEach((row,i)=>{row.classList.add('tap');row.addEventListener('click',e=>{if(e.target.closest('button'))return;go(to,{i})})})}}
