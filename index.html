@@ -4373,6 +4373,45 @@ S.repDone={cls:'white',render:p=>`<div class="a16" style="padding-top:56px"><div
  S.repList.render=p=>{if(st.rep.length>st._repLen)st._repNew=true;return r0(p)};
  S.repList.mount=(el,p)=>{m0&&m0(el,p);if(st._repNew){st._repNew=false;setTimeout(()=>{if(cur().id==='repList')go('repDone',{d:(st.rep[0]||{}).d})},0)}}}
 
+
+/* ================= [12.15] 08-1 운전 점수 기준 — 산출 기준 보강 · 감점 요인 · 감점하지 않는 경우 (개발팀 ODS 산출 체계 기반, 외부 안내는 안전운전 점수만) ================= */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.s8-cd ul{list-style:none;margin-top:8px}
+.s8-cd li{position:relative;padding-left:11px;font-size:13px;line-height:20px;color:#6B7280;margin-bottom:5px;word-break:keep-all}
+.s8-cd li:before{content:'';position:absolute;left:1px;top:9px;width:3px;height:3px;border-radius:50%;background:#9AA1AB}
+.s8-cd li b{display:inline;font-size:inherit;color:#1F2329;font-weight:700}
+.s8-st{display:flex;gap:6px;margin:8px 0 8px}
+.s8-st div{flex:1;border-radius:10px;background:#fff;padding:8px 4px;text-align:center}
+.s8-st div b{display:block;font-size:12px;font-weight:800;color:#1F2329}.s8-st div span{font-size:10.5px;color:#6B7280}
+.s8-st div.on{background:#FFF1E6}.s8-st div.on b{color:#EA580C}
+.s8-ded .s8-h{margin-top:0}
+.s8-ded{margin:30px 0 0}
+.s8-ded .ds{position:relative;padding-left:11px;margin-left:16px!important;margin-right:16px!important;font-size:13px;line-height:20px;color:#6B7280;margin:-4px 0 10px;word-break:keep-all}
+.s8-ded .ds:before{content:'';position:absolute;left:1px;top:9px;width:3px;height:3px;border-radius:50%;background:#9AA1AB}
+.s8-tb{border:1px solid #E5E7EB;border-radius:12px;overflow:hidden;margin:0 16px}
+.s8-tb div{display:flex;align-items:center;border-top:1px solid #E5E7EB}.s8-tb div:first-child{border-top:0}
+.s8-tb b{flex:0 0 92px;align-self:stretch;display:flex;align-items:center;gap:7px;background:#F6F7F9;padding:12px 10px;font-size:13px;font-weight:700;color:#1F2329}
+.s8-tb b i{width:3px;height:13px;border-radius:2px}
+.s8-tb span{padding:12px 12px;font-size:12.5px;line-height:18px;color:#5E6470;word-break:keep-all}
+.s8-ok{list-style:none;margin:2px 16px 0}
+.s8-ok li{position:relative;padding-left:20px;font-size:13px;line-height:20px;color:#1F2329;margin-bottom:6px}
+.s8-ok li:before{content:'✓';position:absolute;left:0;top:0;color:#16A34A;font-weight:900}
+</style>`);
+{const r0=S.scoreGuide.render;S.scoreGuide.render=p=>{let h=r0(p);
+ h=h.replace('0~100점으로 표시합니다.','0~100점으로 보여 드려요.')
+  .replace(/<div class="s8-cd"><b>총 운전 점수<\/b><p>[\s\S]*?<\/p><\/div>/,`<div class="s8-cd"><b>총 운전 점수</b><ul>
+   <li><b>최근 6개월 내</b> 주행 중 최근 <b>3,000km</b>를 기준으로 산출해요. 500km 단위 구간의 평균을 반영하며, 최근 구간일수록 더 크게 반영하고 오래된 구간은 제외해요.</li>
+   <li>주행이 끝나면 점수에 자동으로 반영돼요. <b>2km 미만</b> 주행은 점수에 반영되지 않아요.</li>
+   <li>주행마다 점수 차이가 크면 점수가 조금 낮아질 수 있어요. 꾸준히 안전하게 운전할수록 점수가 올라가요.</li>
+   <li>주행 거리에 따라 점수가 단계적으로 확정돼요.</li></ul>
+   <div class="s8-st"><div><b>모으는 중</b><span>~500km</span></div><div><b>만드는 중</b><span>~3,000km</span></div><div class="on"><b>확정</b><span>3,000km 이후</span></div></div>
+   <ul><li>마지막 주행 후 <b>1년</b> 동안 주행이 없으면 점수가 표시되지 않아요.</li></ul></div>`)
+  .replace(/<div class="s8-note"><em>i<\/em>등록된 블랙박스와 차량 연결이 필요합니다.<\/div>/,`<div class="s8-ded"><div class="s8-h">이런 운전은 감점돼요</div><p class="ds">주요 감점 원인으로는 급가속·급감속·급회전·과속 등이 있어요.</p>
+   <div class="s8-tb">${[['급가속','짧은 순간 속도를 크게 높인 경우','#EF4444'],['급감속','짧은 순간 속도를 크게 줄인 경우','#F97316'],['급회전','빠르게 방향을 바꿔 몸이 옆으로 크게 쏠린 경우','#EAB308'],['과속','제한속도보다 20km/h 넘게 달린 경우<br>도로와 관계없이 130km/h 넘게 달린 경우','#DC2626']].map(r=>`<div><b><i style="background:${r[2]}"></i>${r[0]}</b><span>${r[1]}</span></div>`).join('')}</div></div>
+   <div class="s8-ded"><div class="s8-h">이런 경우는 감점하지 않아요</div><ul class="s8-ok"><li>방지턱·포트홀을 지날 때 생긴 순간적인 충격</li><li>제한속도를 확인할 수 없는 구간의 주행 속도</li></ul></div>
+   <div class="s8-note"><em>i</em>운전 점수는 블랙박스를 등록해야 확인할 수 있어요.</div>`);
+ return h}}
+
 render('fade');
 
 </script>
