@@ -4408,7 +4408,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
    <ul><li>마지막 주행 후 <b>1년</b> 동안 주행이 없으면 점수가 표시되지 않아요.</li></ul></div>`)
   .replace(/<div class="s8-note"><em>i<\/em>등록된 블랙박스와 차량 연결이 필요합니다.<\/div>/,`<div class="s8-ded"><div class="s8-h">이런 운전은 감점돼요</div><p class="ds">주요 감점 원인으로는 급가속·급감속·급회전·과속 등이 있어요.</p>
    <div class="s8-tb">${[['급가속','짧은 순간 속도를 크게 높인 경우','#EF4444'],['급감속','짧은 순간 속도를 크게 줄인 경우','#F97316'],['급회전','빠르게 방향을 바꿔 몸이 옆으로 크게 쏠린 경우','#EAB308'],['과속','제한속도보다 20km/h 넘게 달린 경우<br>도로와 관계없이 130km/h 넘게 달린 경우','#DC2626']].map(r=>`<div><b><i style="background:${r[2]}"></i>${r[0]}</b><span>${r[1]}</span></div>`).join('')}</div></div>
-   <div class="s8-ded"><div class="s8-h">이런 경우는 감점하지 않아요</div><ul class="s8-ok"><li>방지턱·포트홀을 지날 때 생긴 순간적인 충격</li><li>제한속도를 확인할 수 없는 구간의 주행 속도</li></ul></div>
+   <div class="s8-ded"><div class="s8-h">이런 경우는 감점하지 않아요</div><ul class="s8-ok"><li>방지턱·포트홀을 지날 때 생긴 순간적인 충격</li><li>제한속도를 확인할 수 없는 구간의 제한속도 초과</li></ul></div>
    <div class="s8-note"><em>i</em>운전 점수는 블랙박스를 등록해야 확인할 수 있어요.</div>`);
  return h}}
 
