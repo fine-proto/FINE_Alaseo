@@ -4335,6 +4335,31 @@ S.accInfo=aiInfoPage('acc');S.repInfo=aiInfoPage('rep');
 for(const [id,k,to] of [['accList','acc','accInfo'],['repList','rep','repInfo']]){const m0=S[id].mount;
  S[id].mount=(el,p)=>{m0&&m0(el,p);el.querySelectorAll('.a9-r').forEach((row,i)=>{row.classList.add('tap');row.addEventListener('click',e=>{if(e.target.closest('button'))return;go(to,{i})})})}}
 
+
+/* ================= [12.15] 16-5 · 17-3 접수 내용 상세 하단 버튼 · 17 예상 수리비 일일 5회 제한 =================
+   상세 하단: 분석 요청·분석 중 → 비활성 '분석 중이에요' / 분석 완료 → '다운로드' 또는 '리포트 보기' / 분석 불가 → '사유 보기'
+   예상 수리비: 하루 최대 5회(16 사고 분석과 같은 스타일) · 5회 사용 시 17-1-1 '오늘 접수 횟수를 모두 사용했어요' */
+for(const k of ['acc','rep']){const id=k+'Info',d=S[id],r0=d.render;
+ d.render=p=>{const i=p.i||0,r=st[k][i]||{};let b;
+  if(r.s==='fail')b=`<button class="btn btn-primary" id="infoAct" data-why="${i}">사유 보기</button>`;
+  else if(r.s==='done')b=`<button class="btn btn-primary" id="infoAct">${r.a==='다운로드'?'다운로드':'리포트 보기'}</button>`;
+  else b='<button class="btn btn-primary a16-off" disabled>분석 중이에요</button>';
+  return r0(p)+fixb(b)};
+ d.mount=(el,p)=>{const i=p.i||0,r=st[k][i]||{},b=el.querySelector('#infoAct');if(!b)return;
+  b.onclick=()=>{if(r.s==='fail')go('accWhy',{i});else if(r.a==='다운로드')dlReport(k,r);else go('report',{kind:k,t:r.t})}}}
+const R17MAX=5;st.repCnt=st.repCnt||1;st._repLen=st.rep.length;
+const r17Sync=()=>{if(st.rep.length>st._repLen){st.repCnt+=st.rep.length-st._repLen}st._repLen=st.rep.length};
+const r17Full=()=>st.repCnt>=R17MAX;
+const r17Cnt=()=>{const n=st.repCnt;return `<div class="a16-cnt">오늘 접수 <b>${n}/${R17MAX}회</b> · ${n>=R17MAX?'내일 0시부터 다시 접수할 수 있어요':'하루 최대 5회까지 접수할 수 있어요'}</div>`};
+{const r0=S.repList.render,m0=S.repList.mount;
+ S.repList.render=p=>{r17Sync();return r0(p).replace('<button class="btn btn-primary" data-go="repWrite">접수하기</button>',r17Cnt()+(r17Full()?'<button class="btn btn-primary a16-off" disabled>오늘 접수 횟수를 모두 사용했어요</button>':'<button class="btn btn-primary" data-go="repWrite">접수하기</button>'))
+  .replace(/(<div class="a9-nt">)/,`<div class="a16-demo"><span data-repfull class="${r17Full()?'on':''}">시연: 오늘 접수 ${r17Full()?'1회로 되돌리기':'5회 모두 사용'}</span></div>$1`).replace('padding:0 0 100px','padding:0 0 150px')};
+ S.repList.mount=(el,p)=>{m0&&m0(el,p);const d=el.querySelector('[data-repfull]');if(d)d.onclick=e=>{e.stopPropagation();st.repCnt=r17Full()?1:R17MAX;render('fade')}}}
+{const d=S.repWrite,r0=d.render,m0=d.mount;
+ d.render=p=>r0(p).replace('<button class="btn btn-primary" id="submitW"',r17Cnt()+'<button class="btn btn-primary" id="submitW"');
+ d.mount=(el,p)=>{m0(el,p);const b=el.querySelector('#submitW');if(!b||!r17Full())return;b.disabled=true;
+  el.addEventListener('input',()=>{b.disabled=true});el.addEventListener('click',()=>setTimeout(()=>{b.disabled=true}),true)}}
+
 render('fade');
 
 </script>
