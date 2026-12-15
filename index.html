@@ -4200,6 +4200,130 @@ document.head.insertAdjacentHTML('beforeend','<style>.dz-score.short{display:blo
  const rt=p.rt||['인계동','매탄동'];h=h.replace(/<div class="dz-tl">[\s\S]*<\/div>\s*$/,dzTL([['s',s,'주행 시작','경기 수원시 팔달구 '+rt[0]],['e',e,'주행 종료','경기 수원시 영통구 '+rt[1]]])+'</div>');
  return h}}
 
+
+/* ================= [12.15] 차량 핸즈프리 등록 삭제 · 차량 별명 기본값 없음 · 홈 '주행 정보 가져오기' 카드 · 승하차 추정 · 16/17 접수 내용 상세 =================
+   ① 11 블랙박스 연결: 차량 블루투스(11-6) 단계 삭제 → REC 확인 후 바로 연결 완료(11-7). 단계 표시 n/3
+   ② 11-7 연결 완료 · 12 기기 관리: '연결된 차량' 영역 삭제, 차량 별명 기본값 없음(미입력 시 '차량 별명을 입력해 주세요')
+   ③ 12 기기 관리 '주행정보 가져오기' 버튼 삭제 → 01 홈 상황 카드 '주행 정보 가져오기'(누락 시 노출, 완료 시 카드 삭제)
+   ④ 03-2 주차 리포트: 시동 OFF/ON ±1분 안의 충격에 '승하차 추정'
+   ⑤ 16-1 · 17-1 접수 이력 항목 탭 → 16-5 · 17-3 접수 내용 상세(입력 내용 확인, 복사 버튼 없음) */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nk-ph{color:#A3A8AF!important;font-weight:400!important}
+.r11-dc .nkf{display:flex;align-items:center;height:48px;border:1px solid #DADDE2;border-radius:10px;padding:0 12px 0 14px;cursor:pointer;background:#fff}
+.r11-dc .nkf>span:first-child{flex:1;min-width:0;font-size:15px;color:#1F2329;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r11-dc .nkf .pen{display:flex;flex:none}
+.h1-sc .imp-art{position:absolute;right:18px;bottom:16px;width:96px;height:96px;pointer-events:none;opacity:.95}
+.ai-info{padding:12px 16px 24px}
+.ai-info .gd{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#6B7280;margin-bottom:12px}
+.ai-info .cd{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
+.ai-info .cd>b{display:block;font-size:14px;font-weight:700;margin-bottom:12px}
+.ai-info .th{display:flex;gap:8px}
+.ai-info .th>*{width:72px;height:72px;border-radius:8px;flex-shrink:0}
+.ai-info .th .ph{background:#E4E6EA;display:flex;align-items:flex-start;padding:6px;box-sizing:border-box}
+.ai-info .cnt{font-size:12px;color:#6B7280;margin-top:10px}
+.ai-info .rw{padding:12px 0;border-bottom:1px solid #ECEDF0}.ai-info .rw:last-child{border-bottom:0;padding-bottom:2px}
+.ai-info .rw small{display:block;font-size:12px;color:#6B7280}
+.ai-info .rw p{font-size:15px;font-weight:700;color:#1F2329;line-height:22px;margin-top:3px;white-space:pre-line;word-break:keep-all}
+.a9-r.tap{cursor:pointer}.a9-r.tap:active{background:#F6F7F9}
+</style>`);
+const N1215_PH='차량 별명을 입력해 주세요';
+const n1215Nk=()=>(st.carNick||'').trim();
+const n1215Esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* 별명이 없으면 홈 차량 이름은 기본 이름(내 차 관리 차량 정보 기준) */
+const n1215Sync=()=>{st.carName=n1215Nk()||CAR_DEFAULT};
+n1215Sync();
+const n1215Sheet=()=>sheet(`<div class="r11-sh"><div class="hd"><div><h3>차량 별명</h3><p>연결된 차량의 별명을 입력해 주세요.</p></div><button id="nkX" aria-label="닫기" style="background:none;padding:6px"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1 1l12 12M13 1 1 13" stroke="#333" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+ <div class="bd"><input id="nkIn" maxlength="15" value="${n1215Esc(n1215Nk())}" placeholder="${N1215_PH}" enterkeyhint="done"><button class="btn btn-primary" id="nkOk">저장</button></div></div>`,L=>{
+ const i=L.querySelector('#nkIn');L.querySelector('#nkX').onclick=()=>{$('#layer').innerHTML=''};
+ const save=()=>{const had=!!n1215Nk();st.carNick=i.value.trim();n1215Sync();$('#layer').innerHTML='';render('fade');toast(st.carNick?'차량 별명을 저장했어요':had?'차량 별명을 지웠어요':'차량 별명을 입력하지 않았어요')};
+ L.querySelector('#nkOk').onclick=save;i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}});
+ setTimeout(()=>i.focus(),250)});
+const n1215Field=(cls)=>{const nk=n1215Nk();return `<div class="${cls}" id="nkField" role="button" aria-label="차량 별명 수정"><span class="${nk?'':'nk-ph'}">${n1215Esc(nk||N1215_PH)}</span><span class="pen">${D12PEN}</span></div>`};
+
+/* ① 11 블랙박스 연결: 단계 n/3, 차량 블루투스 단계 건너뜀 */
+for(const id of ['reg0','reg3','reg4']){const d=S[id];if(!d)continue;const r0=d.render;d.render=p=>r0(p).replace(/<i>\/4<\/i>/g,'<i>/3</i>')}
+S.reg6={cls:'white r11pg',render:()=>'<div class="body"></div>',mount(){setTimeout(()=>{if(cur().id==='reg6')replaceTop('reg7')},0)}};
+
+/* ② 11-7 연결 완료: 연결된 차량 삭제 · 차량 별명 필드(기본값 없음) */
+{const m0=S.reg7.mount;
+ S.reg7.render=()=>`<div class="body r11"><div class="r11-ct" style="padding-top:40px"><img src="${D11.ok}" alt=""><h2>연결이 완료됐어요!</h2><p>이제 앱에서 블랙박스를 사용할 수 있어요.</p></div>
+ <div class="r11-dc"><div class="rw">${R11I.cam}<div><b>X600 AI</b><small>FineVu_X600AI_1c5e13</small></div></div><hr>
+  <div class="lb">차량 별명</div>${n1215Field('nkf')}<span id="r11Pen" hidden></span></div>
+ <b style="display:block;font-size:17px;font-weight:700;color:#1F2329;margin-top:34px">바로 해볼까요?</b>
+ <div class="r11-qk">${[[R11I.live,'실시간<br>영상 보기','live',''],[R11I.rec,'녹화 영상<br>내려받기','bbvideo',''],[R11I.gear,'비밀번호<br>변경하기','setPage',gp({k:'env'})]].map(r=>`<div data-wifi="${r[2]}" ${r[3]}><span>${r[0]}</span>${r[1]}</div>`).join('')}</div></div>`+fixb('<button class="btn btn-primary" id="goHome">홈으로 가기</button>');
+ S.reg7.mount=(el,p)=>{Object.assign(st.device,{registered:true,name:''});m0(el,p);n1215Sync();el.querySelector('#nkField').onclick=e=>{e.stopPropagation();n1215Sheet()}}}
+
+/* ②③ 12 기기 관리: 주행정보 가져오기 · 연결된 차량 삭제, 차량 별명 기본값 없음 */
+{const m0=S.device.mount;
+ S.device.render=()=>{const d=st.device;
+  return hdr('기기 관리')+`<div class="body d12"><div class="d12-cd">
+  <div class="d12-top"><span>📷</span><b>${d.model||'X600 AI'}</b></div>
+  <div class="d12-kv"><span>SSID</span><span>FineVu_X600AI_1c5e13</span></div>
+  <div class="d12-kv"><span>펌웨어</span><b>1.0.001</b></div>
+  <button class="d12-bt" id="d12Up">업데이트</button>
+  <div class="d12-hr"></div>
+  <div class="d12-lb">차량 별명</div>${n1215Field('d12-nf')}<button id="chgCar" hidden></button><span id="d12Nick" hidden></span>
+ </div></div><div class="d12-del"><button id="delDev">기기 삭제</button></div>`};
+ S.device.mount=(el,p)=>{m0(el,p);el.querySelector('#nkField').onclick=n1215Sheet;
+  el.querySelector('#delDev').onclick=()=>d10modal({title:'블랙박스 기기 삭제',q:'등록된 블랙박스를 삭제할까요?',body:'블랙박스 등록이 해제돼요.<br>보관함에 저장한 파일은 유지돼요.',ok:'기기 삭제',onOk:()=>{st.device.registered=false;back();toast('기기를 삭제했어요')}})}}
+
+/* ③ 01 홈 상황 카드 '주행 정보 가져오기' — 누락 데이터가 있을 때만, 하차 후 맨 앞 / 주행 중에는 현재 주행 중 다음 */
+if(st.devNew===undefined)st.devNew=true;st.impIng=false;
+{const c0=scCards;scCards=function(){const c=c0();
+ if(!st.device.registered||!st.devNew||st.noRecord)return c;
+ const i=st.mode==='driving'?Math.min(1,c.length):0;c.splice(i,0,'import');
+ while(c.length>3){const j=c.lastIndexOf(c.find(k=>/Ok$/.test(k))||c[c.length-1]);c.splice(j,1)}
+ return c}}
+const IMP_ART='<svg class="imp-art" viewBox="0 0 96 96" fill="none"><rect x="10" y="22" width="46" height="34" rx="7" fill="#FFF1E3" stroke="#F2B27A" stroke-width="2"/><circle cx="33" cy="39" r="8" fill="#fff" stroke="#F28300" stroke-width="2.4"/><rect x="40" y="52" width="38" height="30" rx="8" fill="#fff" stroke="#E3E5E8" stroke-width="2"/><path d="M59 58v14m-6-6 6 6 6-6" stroke="#F28300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 30h18a6 6 0 0 1 6 6v8" stroke="#F2B27A" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/></svg>';
+{const _s=scHTML;scHTML=function(k){if(k!=='import')return _s(k);
+ const cs=scCards(),n=cs.length,i=cs.indexOf('import');
+ const lb=`<div class="lb" style="color:#F28300"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F28300" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.2"/></svg>주행 정보가 일부 빠졌어요</div>`;
+ return `<div class="h1-sc">${IMP_ART}${n>1?`<span class="pg">${i+1}/${n}</span>`:''}${lb}${st.impIng?'<p class="tt">주행 정보를 가져오고 있어요<br>잠시만 기다려 주세요</p><span class="cta off">가져오는 중...</span>':`<p class="tt">블랙박스에 남은 주행 정보를<br>가져와 주세요</p><button class="cta" data-imp>주행 정보 가져오기 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1F2329" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 2.5 3.5 3.5-3.5 3.5"/></svg></button>`}</div>`}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-imp]');if(!b)return;e.stopPropagation();
+ if(st.mode==='away'){toast('블랙박스 근처에서 다시 시도해 주세요');return}
+ wifiThen(()=>{st.impIng=true;if(cur().id==='home')render('fade');
+  setTimeout(()=>{st.impIng=false;st.devNew=false;if(cur().id==='home')render('fade');else drawDemo();toast('주행 정보를 가져왔어요')},1600)})},true);
+/* 시연: 주행 정보 누락 있음/없음 */
+const impBtn=()=>`<div class="imp-demo"><p class="small muted" style="margin:12px 0 6px">주행 정보 가져오기 카드</p><button class="dmb ${st.devNew?'on':''}" data-impdemo style="width:100%">주행 정보 누락 ${st.devNew?'있음':'없음'}</button></div>`;
+const addImp=root=>{if(!root||root.querySelector('.imp-demo'))return;const ev=root.querySelector('.ev-demo');ev?ev.insertAdjacentHTML('afterend',impBtn()):root.insertAdjacentHTML('beforeend',impBtn())};
+{const m0=S.home.mount;S.home.mount=(el,p)=>{const r=m0&&m0(el,p);addImp(el.querySelector('.mdemo'));return r}}
+{const d0=drawDemo;drawDemo=function(){d0();addImp(document.querySelector('#dpBtns'))}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-impdemo]');if(!b)return;st.devNew=!st.devNew;st.impIng=false;if(cur().id==='home')render('fade');else drawDemo()});
+
+/* ④ 03-2 주차 리포트: 승하차 추정(시동 OFF/ON ±1분) */
+{const m0=S.park.mount;
+ S.park.render=()=>{const ev=st.sc.parkEv!==false;
+  return hdr('주차 리포트')+`<div class="body dz" style="padding:0">
+ <div class="dz-sum"><div class="d">2026.09.06 – 09.07</div><h2>${ev?'주차 중 충격이 2건 감지됐어요.\n차량 상태를 꼭 확인해 주세요.':'잘 다녀오셨어요.\n주차 중 별다른 변화는 없었어요.'}</h2>
+  <div class="dz-kv"><span>주차 시간</span><b>9시간 10분</b></div><div class="dz-kv"><span>감지된 충격</span><b>${ev?DZI.alert+'2회':'없음'}</b></div></div>
+ <div class="dz-map" style="background-image:url(${DZ_MAP03.park})"></div>
+ <div class="dz-addr">${DZI.pin(20)}경기도 성남시 성남대로 123</div>
+ <div class="dz-h3" style="padding-top:12px">주차 타임라인</div>
+ ${dzTL([['s','21:55','주차 시작','차량 시동 꺼짐'],['m','21:56','경미한 충격 감지','승하차 추정','21:56'],...(ev?[['m','21:57','중간 충격 감지','','21:57'],['m','07:01','중간 충격 감지','','07:01']]:[]),['m','07:04','경미한 충격 감지','승하차 추정','07:04'],['e','07:05','주차 종료','차량 시동 켜짐']])}</div>`};
+ S.park.mount=m0}
+
+/* ⑤ 16-5 · 17-3 접수 내용 상세 */
+const AI_INFO_DEF={
+ acc:[{date:'2026.06.01',time:'13:05',place:'서울특별시 동작구 도신로 31',desc:'교차로에서 좌회전 대기 중 맞은편 차량이 신호를 위반하고 직진해 앞범퍼 좌측과 부딪혔어요.',v:1,ph:1},
+  {date:'2026.05.15',time:'00:45',place:'서울특별시 동작구 도신로 31',desc:'신호 대기 후 출발하던 중 우측 차로의 흰색 SUV가 방향지시등 없이 차로를 변경해 앞범퍼 우측과 접촉했습니다. 편도 3차로 시내 도로, 제한속도 50km/h, 제 차량 속도 약 20km/h였습니다.',v:1,ph:2},
+  {date:'2026.05.05',time:'17:25',place:'경기도 과천시 막계동 124',desc:'주차장 출구에서 나오던 차량과 측면 접촉했어요.',v:2,ph:0}],
+ rep:[{model:'롤스로이스 팬텀',year:'',desc:'',ph:2},{model:'G90',year:'2025',desc:'운전석 도어에 문콕 자국이 생겼어요.',ph:1},{model:'스파크',year:'2020',desc:'주차장에서 후진하다 기둥에 뒤범퍼 좌측이 부딪혔어요. 범퍼가 움푹 들어가고 도색이 벗겨졌어요.',ph:3}]};
+const aiInfoData=(k,i)=>{const r=st[k][i]||{};const f=Object.assign({},AI_INFO_DEF[k][i]||AI_INFO_DEF[k][0],r.f||{});
+ if(k==='acc'&&r.f){f.v=r.f.v||1;f.ph=r.f.ph||0}
+ if(k==='rep'&&!AI_INFO_DEF.rep[i]&&r.t){const [m,y]=String(r.t).split(', ');f.model=m;f.year=y&&y!=='-'?y:'';f.desc=''}
+ return {r,f}};
+function aiInfoPage(k){return {cls:'gray',render:p=>{const {r,f}=aiInfoData(k,p.i||0);const [d,t]=String(r.d||'').split(' | ');
+  const no=r.no||(k==='acc'?'A7K2Q9':'R3M8P1');const sp=r.s&&SP[r.s]?SP[r.s][0]:'';
+  const v=+f.v||0,ph=+f.ph||0;
+  const th=`${Array.from({length:v}).map(()=>`<div class="vthumb" data-go="player"></div>`).join('')}${Array.from({length:ph}).map(()=>`<span class="ph"><svg width="16" height="14" viewBox="0 0 18 16" fill="none" stroke="#8A9099" stroke-width="1.5"><rect x="1" y="1" width="16" height="14" rx="2"/><circle cx="6" cy="6" r="1.6"/><path d="m1.5 13 5-5 4 4 2.5-2.5 3.5 3.5"/></svg></span>`).join('')}`;
+  const cnt=[v?`영상 ${v}`:'',ph?`사진 ${ph}`:''].filter(Boolean).join(' · ')||'첨부 없음';
+  const rows=k==='acc'?[['일시',[f.date,f.time].filter(Boolean).join(' ')],['위치',f.place],['설명',f.desc]]:[['차종',f.model],['연식',f.year],['설명',f.desc]];
+  return hdr('접수 내용')+`<div class="body ai-info"><div class="gd">${A9I.info}접수번호 ${no} · ${d||''} ${t||''} 접수${sp?' · '+sp:''}</div>
+  <div class="cd"><b>첨부 파일</b>${v+ph?`<div class="th">${th}</div>`:''}<div class="cnt">${cnt}</div></div>
+  <div class="cd" style="padding-bottom:12px"><b style="margin-bottom:0">접수 내용</b>${rows.filter(x=>x[1]).map(x=>`<div class="rw"><small>${x[0]}</small><p>${n1215Esc(x[1])}</p></div>`).join('')}</div></div>`}}}
+S.accInfo=aiInfoPage('acc');S.repInfo=aiInfoPage('rep');
+for(const [id,k,to] of [['accList','acc','accInfo'],['repList','rep','repInfo']]){const m0=S[id].mount;
+ S[id].mount=(el,p)=>{m0&&m0(el,p);el.querySelectorAll('.a9-r').forEach((row,i)=>{row.classList.add('tap');row.addEventListener('click',e=>{if(e.target.closest('button'))return;go(to,{i})})})}}
+
 render('fade');
 
 </script>
