@@ -4499,9 +4499,8 @@ const FM_BACK='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" strok
 for(const [id,to] of [['drive','driveMap'],['park','parkMap03']]){const r0=S[id].render;
  S[id].render=p=>r0(p).replace(/(<div class="dz-map" style="[^"]*")><\/div>/,`$1 data-go="${to}">`+`<button class="fm-exp" aria-label="지도 전체 화면">${FM_EXP}</button></div>`)}
 const fmBtns=()=>`<button class="fm-b bk" data-back aria-label="이전">${FM_BACK}</button><button class="fm-b cr" id="fmCar" aria-label="차량 위치">${DZ4I.carB}</button><button class="fm-b lc" id="fmLoc" aria-label="현위치">${DZ4I.loc}</button>`;
-S.driveMap={cls:'h1pg fmpg',render:()=>`<div class="fm"><img class="mp" src="${H2.mapDrive}" alt="주행 경로 지도" draggable="false">${fmBtns()}</div>`,
- mount(el){el.querySelector('#fmCar').onclick=()=>toast('차량 위치로 지도를 이동했어요');el.querySelector('#fmLoc').onclick=()=>toast('현재 위치로 지도를 이동했어요')}};
-S.parkMap03={cls:'h1pg fmpg',render:()=>`<div class="fm" id="fmBox"><img class="yt" id="fmImg" src="${MAPS.yatap}" alt="주차 위치 지도" draggable="false"><div class="fm-pin" id="fmPin"><em>주차 위치</em>${DZI.pin(30)}</div><span class="fm-me" id="fmMe"></span><button class="fm-b bk" data-back aria-label="이전">${FM_BACK}</button></div>`,
+S.driveMap={cls:'h1pg fmpg',render:()=>`<div class="fm"><img class="mp" src="${H2.mapDrive}" alt="주행 경로 지도" draggable="false"><button class="fm-b bk" data-back aria-label="이전">${FM_BACK}</button></div>`};
+S.parkMap03={cls:'h1pg fmpg',render:()=>`<div class="fm" id="fmBox"><img class="yt" id="fmImg" src="${MAPS.yatap}" alt="주차 위치 지도" draggable="false"><div class="fm-pin" id="fmPin"><em>주차 위치</em>${DZI.pin(30)}</div><span class="fm-me" id="fmMe"></span>${fmBtns()}</div>`,
  mount(el){const box=el.querySelector('#fmBox'),img=el.querySelector('#fmImg'),pin=el.querySelector('#fmPin'),me=el.querySelector('#fmMe');
   const W=1650,H=1014,CAR=[782,602],ME=[1010,470];let sc=1,ox=0,oy=0;
   const lay=()=>{const cw=box.clientWidth,ch=box.clientHeight;sc=Math.max(ch/H,cw/W);img.style.width=W*sc+'px';img.style.height=H*sc+'px'};
@@ -4512,7 +4511,8 @@ S.parkMap03={cls:'h1pg fmpg',render:()=>`<div class="fm" id="fmBox"><img class="
   let d=null;box.addEventListener('pointerdown',e=>{if(e.target.closest('.fm-b'))return;d={x:e.clientX,y:e.clientY,ox,oy}});
   window.addEventListener('pointermove',e=>{if(!d)return;const cw=box.clientWidth,ch=box.clientHeight;ox=Math.min(0,Math.max(cw-W*sc,d.ox+e.clientX-d.x));oy=Math.min(0,Math.max(ch-H*sc,d.oy+e.clientY-d.y));[img,pin,me].forEach(n=>n.style.transition='');place()});
   window.addEventListener('pointerup',()=>{d=null});
-}};
+  el.querySelector('#fmCar').onclick=()=>center(CAR,1);
+  el.querySelector('#fmLoc').onclick=()=>{me.style.display='block';center(ME,1)}}};
 
 /* ---------- ③ 06-8-1-2 정비 내역 수정: 삭제 ---------- */
 st.recGone=st.recGone||[];
@@ -4531,6 +4531,7 @@ for(const id of ['consum','records','carInfo','mycar']){const d=S[id];if(!d)cont
 st.gbRep=st.gbRep||{};
 const RP_REASONS={post:['실제 사고가 아닌 거짓 요청이에요','영상에 번호판·얼굴 등 개인정보가 드러나 있어요','사례금을 내세워 금전 거래를 유도해요','욕설·비방·차별 표현이 있어요','음란하거나 불쾌한 내용이에요','광고·홍보 글이에요','같은 내용을 반복해서 올렸어요','기타'],
  tip:['내 요청과 관계없는 제보예요','조작되었거나 거짓으로 의심되는 영상이에요','영상을 주는 대가로 돈을 요구해요','영상에 번호판·얼굴 등 개인정보가 드러나 있어요','욕설·비방·차별 표현이 있어요','음란하거나 불쾌한 내용이에요','광고·홍보 글이에요','기타']};
+const rpEsc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const RP_T={post:'도와줘요 게시글',tip:'받은 제보'};
 const RP_FLAG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E5484D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
 const RP_EYE='<svg width="56" height="56" viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="28" fill="#EEF0F3"/><path d="M15 28c3-5.5 7.6-8.5 13-8.5S38 22.5 41 28c-3 5.5-7.6 8.5-13 8.5S18 33.5 15 28z" stroke="#9CA3AF" stroke-width="2.2" stroke-linejoin="round"/><circle cx="28" cy="28" r="4.2" stroke="#9CA3AF" stroke-width="2.2"/><path d="M17 17l22 22" stroke="#9CA3AF" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -4553,7 +4554,7 @@ S.rptReason={cls:'white',render:p=>{const L=RP_REASONS[p.kind];return hdr('신�
 S.rptDetail={cls:'white',render:p=>{const L=RP_REASONS[p.kind],etc=p.sel===L.length-1,v=p.txt||'';
  return hdr('신고하기')+`<div class="body rp" style="padding-top:24px"><div class="rp-cd"><div><small>신고 대상</small><b>${RP_T[p.kind]}</b></div><div><small>신고 사유</small><b>${L[p.sel]}</b><a id="rpChg">변경</a></div></div>
  <div class="rp-lb">${etc?'신고 사유 입력 <em class="req">(필수)</em>':'자세한 내용 <em>(선택)</em>'}</div>
- <textarea id="rpTxt" maxlength="300" placeholder="${etc?'어떤 문제인지 적어 주세요.':'신고 내용을 자세히 적어 주시면 확인에 도움이 돼요.'}">${h2Esc(v)}</textarea><div class="cnt" id="rpCnt">${v.length}/300</div>
+ <textarea id="rpTxt" maxlength="300" placeholder="${etc?'어떤 문제인지 적어 주세요.':'신고 내용을 자세히 적어 주시면 확인에 도움이 돼요.'}">${rpEsc(v)}</textarea><div class="cnt" id="rpCnt">${v.length}/300</div>
  <p class="nt">허위 신고가 반복되면 서비스 이용이 제한될 수 있어요.</p></div>`+fixb(`<button class="btn btn-primary" id="rpSend">신고하기</button>`)},
  mount(el,p){const L=RP_REASONS[p.kind],etc=p.sel===L.length-1,ta=el.querySelector('#rpTxt'),b=el.querySelector('#rpSend');
   const sync=()=>{p.txt=ta.value;el.querySelector('#rpCnt').textContent=ta.value.length+'/300';const off=etc&&!ta.value.trim();b.disabled=off;b.classList.toggle('rp-off',off)};sync();
